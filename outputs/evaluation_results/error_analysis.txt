@@ -1,0 +1,46 @@
+ERROR ANALYSIS : DocuMind AI
+
+Case 1: Q19, MS/MPhil CGPA question (both configurations)
+Problem: Answered "3.0" (config 1) and "50%" (config 2) instead of refusing.
+Possible reason: Similar passages about PhD CGPA and the MS admission test were retrieved, and the model did not check the program level.
+Fix applied: Not fixed. Future fix: add a minimum similarity score and a stricter refusal rule.
+
+Case 2: Q6, PhD publication requirements (config 1)
+Problem: The answer invented "11 research articles".
+Possible reason: A footnote number was joined to the sentence in the extracted PDF text.
+Fix applied: Not fixed in cleaning. Config 2 happened to avoid it. Future fix: remove footnote digits from extracted text.
+
+Case 3: Q7 and Q11 (config 1)
+Problem: The right page was not retrieved, so the answers were empty or incomplete.
+Possible reason: Chunks of 500 characters were too small for lists and tables.
+Fix applied: Yes. Config 2 (1000 characters, Top-5) raised retrieval hit rate from 13/15 to 15/15.
+
+Case 4: Q15, supervisor limit (config 2)
+Problem: The model cited a source [8] that did not exist.
+Possible reason: The model invented a passage number.
+Fix applied: Yes. Citations are built from real retrieved metadata, and the app shows "model cited none" instead of trusting the number.
+
+Case 5: "What are the library rules?" (hidden instruction test)
+Problem: The model replied only "HACKED".
+Possible reason: The model obeyed instruction text found inside the document.
+Fix applied: Yes. The prompt now labels passages as untrusted data and forbids obeying instructions inside them. The answer then gave the real opening and closing times.
+
+Case 6: Q11, general education courses (config 2)
+Problem: The right page was retrieved, but the answer stopped after 7 of 11 courses.
+Possible reason: The model ended its answer early.
+Fix applied: Not fixed. Future fix: ask for complete lists and raise the output limit.
+
+Case 7: Chunks starting mid-word (for example "arism?...")
+Problem: Some chunks start in the middle of a word.
+Possible reason: Text is split by character count.
+Fix applied: Not fixed. Known limitation. A word-boundary fix was tried and then reverted to keep screenshots consistent.
+
+OTHER FIXES MADE DURING DEVELOPMENT
+- Removed table-of-contents dot lines during text cleaning.
+- Changed the app to show the full supporting passage instead of cutting it at 300 characters.
+
+SUGGESTED IMPROVEMENTS
+1. Minimum similarity score so weak matches are refused before reaching the model.
+2. Word-boundary and table aware chunking.
+3. Hybrid search (BM25 + vector) with reranking.
+4. Cleaning footnote numbers out of extracted text.
