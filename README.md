@@ -15,6 +15,7 @@ Built by Muhammad Hassan Iftikhar
 | Injection_Test.pdf | Self-created test file for the prompt-injection safety test (not an official document) | 1 |
 
 The three official PDFs total 79 pages, and all pages had extractable text.
+Page numbers are PDF page positions, not the numbers printed on the pages. The indexes hold 405 and 211 chunks for the three official PDFs, and 406 and 212 with Injection_Test.pdf.
 
 ## How it works
 
@@ -24,7 +25,7 @@ The three official PDFs total 79 pages, and all pages had extractable text.
 4. A question is embedded and the Top-K most similar chunks are retrieved.
 5. The chunks and the question go to Gemma 3 4B (through Ollama) with a prompt that restricts it to the provided context.
 6. Source names and pages are taken from stored metadata, not from the model's words.
-7. Chat history is used only to add the earlier question to a follow-up for searching. It is never used as evidence.
+7. For a follow-up question, the earlier question is added to the end of the new one before searching. Earlier answers are never used as evidence.
 
 ## Setup
 
@@ -72,6 +73,7 @@ python app\evaluate.py score
 | Retrieval hit rate | 13/15 | 15/15 |
 
 Larger chunks with Top-5 found the right page more often but ran slower (about 71 seconds per question against about 40). Both configurations failed one unanswerable question (Q19). With only 20 questions, and with one borderline grade, these differences are small and are not strong proof.
+An answer counted as correct when it contained the main facts asked for and nothing wrong.
 
 The evaluation was run with the first version of the prompt. The prompt was hardened afterwards (see below).
 
@@ -104,6 +106,8 @@ Minimum similarity score, word-boundary and table-aware chunking, hybrid BM25 + 
 data/ (raw_documents, processed, evaluation_questions.json)
 app/ (main.py, document_loader.py, text_chunker.py, embeddings.py, vector_store.py,
       retriever.py, rag_pipeline.py, llm_client.py, memory.py, evaluate.py)
+notebooks/ (rag_experiments.ipynb)
+tests/ (test_cases.csv)
 outputs/ (evaluation_results)
 screenshots/
 report/
